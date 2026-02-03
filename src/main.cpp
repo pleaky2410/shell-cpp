@@ -7,11 +7,14 @@ int main() {
   std::cerr << std::unitbuf;
 
   // TODO: Uncomment the code below to pass the first stage
-  std::cout << "$ ";
+  while (true) {
+    std::cout << "$ ";
 
 
-  std::string user_input;
-  std::cin >> user_input;
+    std::string user_input;
+    std::cin >> user_input;
 
-  std::cout << user_input << ": command not found";
+    std::cout << user_input << ": command not found";
+    std::cout << std::endl;
+  }
 }
