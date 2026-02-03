@@ -1,35 +1,7 @@
 #include <iostream>
 #include <string>
-#include <algorithm>
-#include <cctype>
-
-
-
-
-inline void ltrim(std::string &s) {
-    s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
-        return !std::isspace(ch);
-    }));
-}
-
-// Trim from right (in-place)
-inline void rtrim(std::string &s) {
-    s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
-        return !std::isspace(ch);
-    }).base(), s.end());
-}
-
-// Trim from both ends (in-place)
-inline void trim(std::string &s) {
-    ltrim(s);
-    rtrim(s);
-}
-
-// Trim both ends (non-modifying, returns copy)
-inline std::string trim_copy(std::string s) {
-    trim(s);
-    return s;
-}
+#include "helpers.hpp"
+#include "cmds.hpp"
 
 
 
@@ -41,18 +13,27 @@ int main() {
 
   // TODO: Uncomment the code below to pass the first stage
   while (true) {
+    bool not_found = true;
     std::cout << "$ ";
 
 
-    std::string user_input;
-    std::cin >> user_input;
+    std::string user_input, trimmed_user_input;
+    getline(std::cin, user_input);
+    trimmed_user_input = trim_copy(user_input);
 
-    if (trim_copy(user_input) == "exit"){
+
+    if (trimmed_user_input == EXIT_CMD){
       return 0;
     }
 
+    if (get_cmd(trimmed_user_input) == ECHO_CMD) {
+      std::cout << get_args(trimmed_user_input);
+      not_found = false;
+    }
 
-    std::cout << user_input << ": command not found";
+    if (not_found)
+      std::cout << user_input << ": command not found";
+
     std::cout << std::endl;
   }
 }
