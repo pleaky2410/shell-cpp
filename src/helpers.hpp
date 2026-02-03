@@ -31,10 +31,4 @@ inline std::string trim_copy(std::string s) {
     return s;
 }
 
-
-
-
-
-
-
 #endif

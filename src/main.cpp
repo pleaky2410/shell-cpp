@@ -13,7 +13,6 @@ int main() {
 
   // TODO: Uncomment the code below to pass the first stage
   while (true) {
-    bool not_found = true;
     std::cout << "$ ";
 
 
@@ -26,14 +25,28 @@ int main() {
       return 0;
     }
 
-    if (get_cmd(trimmed_user_input) == ECHO_CMD) {
-      std::cout << get_args(trimmed_user_input);
-      not_found = false;
-    }
+    std::string cmd_str = get_cmd(trimmed_user_input);
+    std::string args = get_args(trimmed_user_input);
+    Command cmd = get_cmd_type(cmd_str);
 
-    if (not_found)
+    switch (cmd)
+    {
+    case Command::ECHO:
+      /* code */
+      std::cout << args;
+      break;
+    
+    case Command::TYPE:
+      type_cmd(args);
+      break;
+    
+    case Command::UNKNOWN:
       std::cout << user_input << ": command not found";
+      break;
 
+    default:
+      break;
+    }
     std::cout << std::endl;
   }
 }
