@@ -78,6 +78,7 @@ inline std::vector<std::filesystem::path> parse_path_env() {
 
 // Get calling process home directory
 inline std::filesystem::path get_home_directory() {
+    return std::getenv("HOME");
     uid_t uid = getuid();
 
     struct passwd* pw = getpwuid(uid);
