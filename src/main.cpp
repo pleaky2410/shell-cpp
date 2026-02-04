@@ -13,8 +13,6 @@ int main() {
 
   // parse PATH env
   const auto path_env = parse_path_env();
-
-  // TODO: Uncomment the code below to pass the first stage
   while (true) {
     std::cout << "$ ";
 
@@ -43,9 +41,19 @@ int main() {
       type_cmd(args, path_env);
       break;
     
-    case Command::UNKNOWN:
+    case Command::UNKNOWN: {
+      auto isexec = get_executable_path(cmd_str, path_env);
+
+      // this is an executable program in our PATH, let's run it
+      if (isexec.first)  { 
+        run_external_executable(std::filesystem::path(isexec.second), args);
+        break;
+      }
+
+
       std::cout << user_input << ": command not found";
       break;
+    }
 
     default:
       break;

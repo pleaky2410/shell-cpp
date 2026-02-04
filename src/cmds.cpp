@@ -1,22 +1,58 @@
 #include "cmds.hpp"
 #include <filesystem>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <sstream>
 
 
-void type_cmd(std::string& arg, const std::vector<std::filesystem::path>& path_env) {
+void type_cmd(const std::string& arg, const EnvPath& path_env) {
     if (get_cmd_type(arg) != Command::UNKNOWN) {
         std::cout << arg << " is a shell builtin";
         return;
     }
 
-    std::filesystem::path arg_path(arg);
-    for (const std::filesystem::path& it : path_env) {
-        std::filesystem::path fp = it / arg_path;
-        if (is_executable(fp.string())) {
-            std::cout << arg << " is " << fp.string();
+    auto res = get_executable_path(arg, path_env);
+    // if exists and is executable
+    if (res.first) {
+            std::cout << arg << " is " << res.second;
             return;
-        }
     }
 
     std::cout << arg << ": not found";
 }
 
+
+void run_external_executable(const std::filesystem::path& exec_path, const std::string& args) {
+    std::vector<std::string> tokens;
+    std::istringstream ss(args);
+    std::string token;
+    while (ss >> token) {
+        tokens.push_back(token);
+    }
+
+    std::vector<char*> argv(tokens.size() + 2); 
+    int i = 0;
+    argv[i++] = const_cast<char*>(std::string(exec_path).c_str());
+
+    for (const auto& it: tokens) {
+        argv[i++] = const_cast<char*>(it.c_str());
+    }
+    argv[i] = nullptr;
+
+    pid_t pid = fork();
+    if (pid == -1) { 
+        perror("Fork failed!");
+        return;
+    }
+
+    // executing in child process
+    if (pid == 0) {
+        execv(argv[0], argv.data());
+        perror("Execv failed");
+        _exit(127);
+    }
+
+    waitpid(pid, nullptr, 0);
+
+    return;
+}
