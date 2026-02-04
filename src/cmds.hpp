@@ -8,7 +8,7 @@
 
 
 #define EXIT_CMD "exit"
-enum Command {ECHO, EXIT, TYPE, UNKNOWN};
+enum Command {ECHO, EXIT, TYPE, PWD, UNKNOWN};
 
 using EnvPath = std::vector<std::filesystem::path>;
 
@@ -16,6 +16,7 @@ const std::map<std::string_view, Command> cmds_map = {
     {"echo", ECHO},
     {"exit", EXIT},
     {"type", TYPE},
+    {"pwd", PWD},
 };
 
 

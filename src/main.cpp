@@ -36,6 +36,10 @@ int main() {
       std::cout << args << std::endl;
       break;
     
+    case Command::PWD:
+      std::cout << std::filesystem::current_path().string() << std::endl;
+      break;
+    
     case Command::TYPE:
       type_cmd(args, path_env);
       std::cout << std::endl;
