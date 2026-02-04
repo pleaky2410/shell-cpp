@@ -67,6 +67,6 @@ void cd_cmd(std::string& arg) {
     std::filesystem::current_path(arg, ec);
 
     if (ec){
-        std::cerr << "Error when changing working directory: " << ec.message() << std::endl;
+        std::cerr << "cd: " << arg << ": " << ec.message() << std::endl;
     }
 }
