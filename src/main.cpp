@@ -11,6 +11,9 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
+  // parse PATH env
+  const auto path_env = parse_path_env();
+
   // TODO: Uncomment the code below to pass the first stage
   while (true) {
     std::cout << "$ ";
@@ -37,7 +40,7 @@ int main() {
       break;
     
     case Command::TYPE:
-      type_cmd(args);
+      type_cmd(args, path_env);
       break;
     
     case Command::UNKNOWN:

@@ -35,11 +35,6 @@ inline std::string get_args(std::string& s) {
     return res;
 }
 
-inline void type_cmd(std::string& arg) {
-    if (get_cmd_type(arg) != Command::UNKNOWN)
-        std::cout << arg << " is a shell builtin";
-    else
-        std::cout << arg << ": not found";
-}
+void type_cmd(std::string& arg, const std::vector<std::filesystem::path>& path_env);
 
 #endif
