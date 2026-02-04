@@ -32,7 +32,7 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
 
     std::vector<char*> argv(tokens.size() + 2); 
     int i = 0;
-    argv[i++] = const_cast<char*>(std::string(exec_path).c_str());
+    argv[i++] = const_cast<char*>(exec_path.filename().c_str());
 
     for (const auto& it: tokens) {
         argv[i++] = const_cast<char*>(it.c_str());
@@ -47,7 +47,7 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
 
     // executing in child process
     if (pid == 0) {
-        execv(argv[0], argv.data());
+        execv(const_cast<char*>(exec_path.c_str()), argv.data());
         perror("Execv failed");
         _exit(127);
     }
