@@ -32,10 +32,11 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
 
     std::vector<char*> argv(tokens.size() + 2); 
     int i = 0;
-    argv[i++] = const_cast<char*>(exec_path.filename().c_str());
+    auto program_name = exec_path.filename().string();
+    argv[i++] = program_name.data();
 
-    for (const auto& it: tokens) {
-        argv[i++] = const_cast<char*>(it.c_str());
+    for (auto& it: tokens) {
+        argv[i++] = it.data();
     }
     argv[i] = nullptr;
 

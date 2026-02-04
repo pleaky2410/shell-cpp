@@ -33,12 +33,12 @@ int main() {
     switch (cmd)
     {
     case Command::ECHO:
-      /* code */
-      std::cout << args;
+      std::cout << args << std::endl;
       break;
     
     case Command::TYPE:
       type_cmd(args, path_env);
+      std::cout << std::endl;
       break;
     
     case Command::UNKNOWN: {
@@ -51,14 +51,13 @@ int main() {
       }
 
 
-      std::cout << user_input << ": command not found";
+      std::cout << user_input << ": command not found" << std::endl;
       break;
     }
 
     default:
       break;
     }
-    std::cout << std::endl;
   }
 }
 
