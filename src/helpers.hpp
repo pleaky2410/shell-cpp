@@ -9,6 +9,9 @@
 #include <sstream>
 #include <iostream>
 #include <filesystem>
+#include <unistd.h>
+#include <sys/types.h>
+#include <pwd.h>
 
 
 inline void ltrim(std::string &s) {
@@ -71,6 +74,29 @@ inline std::vector<std::filesystem::path> parse_path_env() {
         }
     }
     return res;
+}
+
+// Get calling process home directory
+inline std::filesystem::path get_home_directory() {
+    uid_t uid = getuid();
+
+    struct passwd* pw = getpwuid(uid);
+
+    if (pw and pw->pw_dir)
+        return std::filesystem::path(pw->pw_dir);
+    return "";
+}
+
+
+// Search all occurences of term and replace them by replace in target string
+inline void str_search_replace(std::string& target, const std::string& term, const std::string& replace) {
+    if (term.empty()) return;
+    auto next_occ_pos = target.find(term);
+    while (next_occ_pos != std::string::npos) {
+        target.replace(next_occ_pos, term.length(), replace);
+        next_occ_pos += term.length();
+        next_occ_pos = target.find(term, next_occ_pos);
+    }
 }
 
 #endif

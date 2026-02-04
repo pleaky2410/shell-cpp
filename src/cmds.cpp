@@ -57,3 +57,16 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
 
     return;
 }
+
+
+void cd_cmd(std::string& arg) {
+    auto homedir = get_home_directory();
+
+    str_search_replace(arg, "~", homedir.string());
+    std::error_code ec;
+    std::filesystem::current_path(arg, ec);
+
+    if (ec){
+        std::cerr << "Error when changing working directory: " << ec.message() << std::endl;
+    }
+}

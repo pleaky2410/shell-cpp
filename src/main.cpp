@@ -40,6 +40,12 @@ int main() {
       std::cout << std::filesystem::current_path().string() << std::endl;
       break;
     
+    case Command::CD: {
+      auto trimmed_args = trim_copy(args);
+      cd_cmd(trimmed_args);
+      break;
+    }
+    
     case Command::TYPE:
       type_cmd(args, path_env);
       std::cout << std::endl;
