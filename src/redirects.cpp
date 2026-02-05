@@ -67,7 +67,7 @@ RedirectInfo redirect(std::string& args) {
     trim(file_path);
     trim(args);
 
-    if (args.find(' ') != std::string::npos) {
+    if (file_path.find(' ') != std::string::npos) {
         std::cerr << "Not a valid file path for redirection\n";
         exit(127);
     }
