@@ -2,6 +2,7 @@
 #include <string>
 #include "helpers.hpp"
 #include "cmds.hpp"
+#include "redirects.hpp"
 
 
 
@@ -20,14 +21,15 @@ int main() {
     std::string user_input, trimmed_user_input;
     getline(std::cin, user_input);
     trimmed_user_input = trim_copy(user_input);
+    std::string cmd_str = get_cmd(trimmed_user_input);
+    std::string args = get_args(trimmed_user_input);
+    auto redirectinfo = redirect(args);
 
 
     if (trimmed_user_input == EXIT_CMD){
       return 0;
     }
 
-    std::string cmd_str = get_cmd(trimmed_user_input);
-    std::string args = get_args(trimmed_user_input);
     Command cmd = get_cmd_type(cmd_str);
 
     switch (cmd)
@@ -40,11 +42,9 @@ int main() {
       std::cout << std::filesystem::current_path().string() << std::endl;
       break;
     
-    case Command::CD: {
-      auto trimmed_args = trim_copy(args);
-      cd_cmd(trimmed_args);
+    case Command::CD:
+      cd_cmd(args);
       break;
-    }
     
     case Command::TYPE:
       type_cmd(args, path_env);
@@ -68,6 +68,9 @@ int main() {
     default:
       break;
     }
+  
+    if (redirectinfo.channel != NO_REDIRECT) undo_redirect(redirectinfo);
+    
   }
 }
 
