@@ -3,6 +3,7 @@
 #include "helpers.hpp"
 #include "cmds.hpp"
 #include "redirects.hpp"
+#include "parser.hpp"
 
 
 
@@ -21,42 +22,47 @@ int main() {
     std::string user_input, trimmed_user_input;
     getline(std::cin, user_input);
     trimmed_user_input = trim_copy(user_input);
-    std::string cmd_str = get_cmd(trimmed_user_input);
-    std::string args = get_args(trimmed_user_input);
-    auto redirectinfo = redirect(args);
+    std::vector<Command> commands = parse_input(trimmed_user_input);
+    // std::string cmd_str = get_cmd(trimmed_user_input);
+    // std::string args = get_args(trimmed_user_input);
+    // auto redirectinfo = redirect(args);
+
+    // for now, we assume only one command
+    auto command = commands.back();
 
 
-    if (trimmed_user_input == EXIT_CMD){
+    if (command.cmd_type == CommandType::EXIT) {
+    // if (trimmed_user_input == EXIT_CMD){
       return 0;
     }
 
-    Command cmd = get_cmd_type(cmd_str);
+    // Command cmd = get_cmd_type(cmd_str);
 
-    switch (cmd)
+    switch (command.cmd_type)
     {
-    case Command::ECHO:
-      std::cout << args << std::endl;
+    case CommandType::ECHO:
+      std::cout << command.args << std::endl;
       break;
     
-    case Command::PWD:
+    case CommandType::PWD:
       std::cout << std::filesystem::current_path().string() << std::endl;
       break;
     
-    case Command::CD:
-      cd_cmd(args);
+    case CommandType::CD:
+      cd_cmd(command.args);
       break;
     
-    case Command::TYPE:
-      type_cmd(args, path_env);
+    case CommandType::TYPE:
+      type_cmd(command.args, path_env);
       std::cout << std::endl;
       break;
     
-    case Command::UNKNOWN: {
-      auto isexec = get_executable_path(cmd_str, path_env);
+    case CommandType::UNKNOWN: {
+      auto isexec = get_executable_path(command.command, path_env);
 
       // this is an executable program in our PATH, let's run it
       if (isexec.first)  { 
-        run_external_executable(std::filesystem::path(isexec.second), args);
+        run_external_executable(std::filesystem::path(isexec.second), command.args);
         break;
       }
 
@@ -69,7 +75,7 @@ int main() {
       break;
     }
   
-    if (redirectinfo.channel != NO_REDIRECT) undo_redirect(redirectinfo);
+    if (command.redirect.channel != NO_REDIRECT) undo_redirect(command.redirect);
     
   }
 }

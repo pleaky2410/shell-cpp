@@ -1,4 +1,5 @@
 #include "cmds.hpp"
+#include "parser.hpp"
 #include <filesystem>
 #include <spawn.h>
 #include <sys/wait.h>
@@ -6,7 +7,7 @@
 
 
 void type_cmd(const std::string& arg, const EnvPath& path_env) {
-    if (get_cmd_type(arg) != Command::UNKNOWN) {
+    if (get_cmd_type(arg) != CommandType::UNKNOWN) {
         std::cout << arg << " is a shell builtin";
         return;
     }

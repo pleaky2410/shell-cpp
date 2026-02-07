@@ -8,42 +8,9 @@
 
 
 #define EXIT_CMD "exit"
-enum Command {ECHO, EXIT, TYPE, PWD, CD, UNKNOWN};
 
 using EnvPath = std::vector<std::filesystem::path>;
 
-const std::map<std::string_view, Command> cmds_map = {
-    {"echo", ECHO},
-    {"exit", EXIT},
-    {"type", TYPE},
-    {"pwd", PWD},
-    {"cd", CD},
-};
-
-
-inline Command get_cmd_type(const std::string& cmd_str){
-    auto it = cmds_map.find(cmd_str);
-    return it == cmds_map.end() ? Command::UNKNOWN : it->second;
-}
-
-
-// get first word
-inline std::string get_cmd(std::string& s) {
-    return s.substr(0, s.find(' '));
-}
-
-// get rest of the command
-inline std::string get_args(std::string& s) {
-    std::string res(s);
-    trim(res);
-    auto space_pos = s.find(' ');
-
-    if (space_pos == std::string::npos) return "";
-
-    res = s.substr(space_pos + 1);
-    trim(res);
-    return res;
-}
 
 
 void type_cmd(const std::string& arg, const EnvPath& path_env);

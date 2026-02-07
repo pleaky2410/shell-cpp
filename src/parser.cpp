@@ -1,0 +1,135 @@
+#include "parser.hpp"
+#include "helpers.hpp"
+
+#define NO_INSIDE 0
+#define INSIDE_SINGLE_QUOTES 1
+#define INSIDE_DOUBLE_QUOTES 2
+
+#define SINGLE_QUOTE '\''
+#define DOUBLE_QUOTE '\"'
+#define BACKSLASH '\\'
+#define SPACE ' '
+#define TILDE '~'
+
+
+// get first word
+std::string get_cmd(std::string& s) {
+    return s.substr(0, s.find(' '));
+}
+
+// get rest of the command
+std::string get_args(std::string& s) {
+    std::string res(s);
+    trim(res);
+    auto space_pos = s.find(' ');
+
+    if (space_pos == std::string::npos) return "";
+
+    res = s.substr(space_pos + 1);
+    trim(res);
+    return res;
+}
+
+
+inline void add_to_command(Command& cmd, char c, bool incmd)  {
+    if (incmd) cmd.command.push_back(c);
+    else cmd.args.push_back(c);
+}
+
+inline char peek_next_char(const std::string::iterator& it, const std::string& iterated) {
+    if (auto next = std::next(it); next != iterated.end()) {
+        return *next;
+    } else {
+        std::cerr << "Backlash is the last char of input. Something is wrong!\n";
+        exit(-1);
+    }
+}
+
+
+std::vector<Command> parse_input(const std::string& user_input) {
+    auto uinput = trim_copy(user_input);
+
+    Command curr_cmd;
+    bool incmd = true; // are we reading the command or its args? the command is everything before the first space (or until the first quotation ends)
+    int state = NO_INSIDE;
+    bool escaped = false;
+    char last = 'a';  // random char, only matters it is not a space or special char
+    
+
+    for (auto it = uinput.begin(); it != uinput.end(); it++) {
+
+        // easy rule: if inside single quotes, everything is literal (but a single quote)
+        if (*it != SINGLE_QUOTE && state == INSIDE_SINGLE_QUOTES){
+            add_to_command(curr_cmd, *it, incmd);
+            continue;
+        }
+
+        // easy rule: if character is escaped, just add it and next char is not escaped
+        if (escaped) {
+            add_to_command(curr_cmd, *it, incmd);
+            escaped = false;
+            continue;
+        }
+
+        switch (*it) {
+            case SPACE:
+                if (state == NO_INSIDE){
+                    incmd = false;
+                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd);
+                } else
+                    add_to_command(curr_cmd, SPACE, incmd);
+                break;
+
+
+            case SINGLE_QUOTE:
+                if (state == INSIDE_SINGLE_QUOTES){
+                    // incmd = false; cannot put here I think because we can have consecutive quotes 
+                    state = NO_INSIDE;
+                } else if (state == NO_INSIDE){
+                    state = INSIDE_SINGLE_QUOTES;
+                } else {
+                    add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
+                }
+                break;
+
+            case DOUBLE_QUOTE:
+                if (state == NO_INSIDE) {
+                    state = INSIDE_DOUBLE_QUOTES;
+                } else {
+                    state = NO_INSIDE; // we were inside double quotes and they were not escaped
+                }
+                break;
+            
+            case BACKSLASH:
+                if (state == NO_INSIDE) {
+                    // in this case, if this character was escaped, we would not reach this part of the code, so here the character is not escaped
+                    escaped = true;
+                } else { // we are inside a double quotation; need to peek next char to know if this is an escape or not
+                    auto nextchar = peek_next_char(it, uinput);
+                    if (nextchar == DOUBLE_QUOTE || nextchar == BACKSLASH || nextchar == TILDE) {
+                        escaped = true;
+                    } else add_to_command(curr_cmd, BACKSLASH, incmd);
+                }
+                break;
+            
+            case TILDE: { // in this case we know that it is not escaped, so we just have to add the home directory to the command
+                auto homedir = get_home_directory();
+                if (incmd) curr_cmd.command += homedir.string();
+                else curr_cmd.args += homedir.string();
+                break;
+            }
+
+            default:
+                add_to_command(curr_cmd, *it, incmd);
+                break;
+        }
+
+        last = *it;
+    }
+
+    curr_cmd.redirect = redirect(curr_cmd.args); // checks if there is a redirection operator in the arguments of this command and applies redirection if it is the case
+    curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
+    trim(curr_cmd.args);
+    trim(curr_cmd.command);
+    return {curr_cmd};
+}
