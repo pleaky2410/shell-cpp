@@ -48,7 +48,6 @@ inline char peek_next_char(const std::string::iterator& it, const std::string& i
 
 std::vector<Command> parse_input(const std::string& user_input) {
     auto uinput = trim_copy(user_input);
-
     Command curr_cmd;
     bool incmd = true; // are we reading the command or its args? the command is everything before the first space (or until the first quotation ends)
     int state = NO_INSIDE;

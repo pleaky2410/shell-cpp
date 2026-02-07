@@ -48,16 +48,16 @@ RedirectInfo redirect(std::string& args) {
         res = REDIRECT_STDOUT;
     } 
     
-    // redirect stdout (default symbol)
-    else if ((start = args.find(SYM_REDIRECT_DEFAULT)) != std::string::npos) {
-        file_path = args.substr(start + 1);
-        res =  REDIRECT_STDOUT;
-    }
-
     // redirect stderr 
     else if ((start = args.find(SYM_REDIRECT_STDERR)) != std::string::npos) {
         file_path = args.substr(start + 2);
         res =  REDIRECT_STDERR;
+    }
+
+    // redirect stdout (default symbol); needs to be the last to be checked otherwise overwrites the others
+    else if ((start = args.find(SYM_REDIRECT_DEFAULT)) != std::string::npos) {
+        file_path = args.substr(start + 1);
+        res =  REDIRECT_STDOUT;
     }
 
     else
