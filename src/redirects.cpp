@@ -8,6 +8,10 @@
 #define SYM_REDIRECT_DEFAULT '>' // redirects stdout as well
 #define SYM_REDIRECT_STDERR "2>"
 
+#define SYM_REDIRECT_STDOUT_APPEND "1>>"
+#define SYM_REDIRECT_DEFAULT_APPEND ">>" // redirects stdout as well
+#define SYM_REDIRECT_STDERR_APPEND "2>>"
+
 
 // function that acutally performs the redirection
 // chanel is either stdout or stderr
@@ -39,11 +43,34 @@ inline RedirectInfo redirect_to_file(std::filesystem::path& file, int channel, b
 RedirectInfo redirect(std::string& args) {
 
     // redirect stdout
-    auto start = args.find(SYM_REDIRECT_STDOUT);
+    size_t start;
     int res;
+    bool append = false;
     std::string file_path;
 
-    if (start != std::string::npos) {
+    // redirect stdout with append
+    if ((start = args.find(SYM_REDIRECT_STDOUT_APPEND)) != std::string::npos) {
+        file_path = args.substr(start + 3);
+        res =  REDIRECT_STDOUT;
+        append = true;
+    }
+
+    // redirect stderr with append
+    else if ((start = args.find(SYM_REDIRECT_STDERR_APPEND)) != std::string::npos) {
+        file_path = args.substr(start + 3);
+        res = REDIRECT_STDERR;
+        append = true;
+    }
+
+    // redirect stdout with append (default)
+    else if ((start = args.find(SYM_REDIRECT_DEFAULT_APPEND)) != std::string::npos) {
+        file_path = args.substr(start + 2);
+        res =  REDIRECT_STDOUT;
+        append = true;
+    }
+
+    // redirect stdout
+    else if ((start = args.find(SYM_REDIRECT_STDOUT)) != std::string::npos) {
         file_path = args.substr(start + 2);
         res = REDIRECT_STDOUT;
     } 
@@ -73,7 +100,7 @@ RedirectInfo redirect(std::string& args) {
     }
 
     auto fp = std::filesystem::path(file_path);
-    return redirect_to_file(fp, res);
+    return redirect_to_file(fp, res, append);
 }
 
 void undo_redirect(RedirectInfo& arg) {
