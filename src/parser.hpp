@@ -5,6 +5,7 @@
 #include "redirects.hpp"
 #include <map>
 #include <vector>
+#include <readline/readline.h>
 
 enum CommandType {ECHO, EXIT, TYPE, PWD, CD, UNKNOWN};
 
@@ -35,5 +36,8 @@ std::string get_args(std::string& s);
 
 
 std::vector<Command> parse_input(const std::string& user_input);
+
+void initialize_readline();
+
 
 #endif

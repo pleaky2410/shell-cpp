@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <readline/readline.h>
 #include "helpers.hpp"
 #include "cmds.hpp"
 #include "redirects.hpp"
@@ -13,14 +14,17 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
+  initialize_readline();
+
   // parse PATH env
   const auto path_env = parse_path_env();
   while (true) {
-    std::cout << "$ ";
+    char* line = readline("$ ");
+    if (!line) continue;
 
 
-    std::string user_input, trimmed_user_input;
-    getline(std::cin, user_input);
+    std::string user_input(line), trimmed_user_input;
+    // getline(std::cin, user_input);
     trimmed_user_input = trim_copy(user_input);
     std::vector<Command> commands = parse_input(trimmed_user_input);
     // std::string cmd_str = get_cmd(trimmed_user_input);
@@ -76,7 +80,7 @@ int main() {
     }
   
     if (command.redirect.channel != NO_REDIRECT) undo_redirect(command.redirect);
-    
+    free(line);
   }
 }
 

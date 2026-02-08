@@ -1,5 +1,7 @@
 #include "parser.hpp"
 #include "helpers.hpp"
+#include "trie.hpp"
+#include <string_view>
 
 #define NO_INSIDE 0
 #define INSIDE_SINGLE_QUOTES 1
@@ -11,6 +13,8 @@
 #define SPACE ' '
 #define TILDE '~'
 
+
+static Trie autocomplete_trie{};
 
 // get first word
 std::string get_cmd(std::string& s) {
@@ -131,4 +135,48 @@ std::vector<Command> parse_input(const std::string& user_input) {
     trim(curr_cmd.args);
     trim(curr_cmd.command);
     return {curr_cmd};
+}
+
+
+
+
+char** custom_completion_function(const char* text, int start, int end) {
+    if (start != 0 && rl_line_buffer[0] != DOUBLE_QUOTE) return nullptr; // in this case, it is a file, so we want to use filename completion (default behaviour for this function)
+    std::string_view written{rl_line_buffer, static_cast<size_t>(start)};
+    if (written.find(SPACE) != std::string_view::npos) return nullptr;
+
+
+    std::vector<std::string> res_vec;
+    std::string_view sv(text);
+    autocomplete_trie.autocomplete(sv, res_vec);
+    if (res_vec.size() == 0) {
+        rl_attempted_completion_over = 1;
+        return nullptr;
+    }
+    char** res = (char **) calloc(res_vec.size() + 1, sizeof(char*));
+    for (int i = 0; i < res_vec.size(); i++){
+        res[i] = (char*) calloc(res_vec[i].length() + 1, sizeof(char));
+        strncpy(res[i], res_vec[i].data(), res_vec[i].length());
+    }
+    return res;
+}
+
+char* commmand_completion_generator(const char* text, int state) {
+    static std::vector<std::string> res;
+    if (state == 0) {
+        std::string_view sv(text);
+        autocomplete_trie.autocomplete(sv, res);
+
+    }
+    
+    return nullptr;
+}
+
+void initialize_readline() {
+    rl_attempted_completion_function = custom_completion_function;
+    autocomplete_trie.insert("echo");
+    autocomplete_trie.insert("exit");
+    autocomplete_trie.insert("pwd");
+    autocomplete_trie.insert("cd");
+    autocomplete_trie.insert("type");
 }
