@@ -14,10 +14,10 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
-  initialize_readline();
 
   // parse PATH env
   const auto path_env = parse_path_env();
+  initialize_readline(path_env);
   while (true) {
     char* line = readline("$ ");
     if (!line) continue;

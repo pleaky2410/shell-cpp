@@ -172,11 +172,24 @@ char* commmand_completion_generator(const char* text, int state) {
     return nullptr;
 }
 
-void initialize_readline() {
+void initialize_readline(const EnvPath& pathenv) {
     rl_attempted_completion_function = custom_completion_function;
+    
+    // insert in trie builtin commands
     autocomplete_trie.insert("echo");
     autocomplete_trie.insert("exit");
     autocomplete_trie.insert("pwd");
     autocomplete_trie.insert("cd");
     autocomplete_trie.insert("type");
+
+
+    std::vector<std::string> all_execs;
+    for (const auto& path: pathenv) {
+        // std::cerr << "path: " << path.string() << "|\n";
+        all_executables_in_dir(path, all_execs);
+    }
+
+    for (const auto& exec: all_execs) {
+        autocomplete_trie.insert(std::string_view(exec));
+    }
 }

@@ -49,6 +49,21 @@ inline bool is_executable(const std::string& path) {
 }
 
 
+inline void all_executables_in_dir(const std::filesystem::path& dir, std::vector<std::string>& out) {
+    if (!std::filesystem::exists(dir) or !std::filesystem::is_directory(dir)) {
+        return;
+        // std::cerr << "path: " << dir.string() << " is not directory or does not exist\n";
+        // exit(-1);
+    }
+
+    for (const auto& entry: std::filesystem::directory_iterator(dir)) {
+        if (is_executable(entry.path().string())) {
+            out.push_back(entry.path().filename().string());
+        }
+    }
+}
+
+
 
 
 // IMPORTANT: assumes path has been trimmed already
@@ -64,7 +79,9 @@ inline std::vector<std::filesystem::path> parse_path_env() {
     }
 
     int num_paths = std::count(path.begin(), path.end(), ':') + 1;
-    std::vector<std::filesystem::path> res(num_paths);
+
+    std::vector<std::filesystem::path> res;
+    res.reserve(num_paths);
     std::stringstream ss(path);
     std::string token;
 
