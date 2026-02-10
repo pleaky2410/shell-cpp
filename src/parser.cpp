@@ -2,6 +2,7 @@
 #include "helpers.hpp"
 #include "trie.hpp"
 #include <string_view>
+#include <string.h>
 
 #define NO_INSIDE 0
 #define INSIDE_SINGLE_QUOTES 1
@@ -140,37 +141,54 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
 
 
+// char** custom_completion_function(const char* text, int start, int end) {
+//     // static int num_tabs = 0;
+//     if (start != 0 && rl_line_buffer[0] != DOUBLE_QUOTE) return nullptr; // in this case, it is a file, so we want to use filename completion (default behaviour for this function)
+//     std::string_view written{rl_line_buffer, static_cast<size_t>(start)};
+//     if (written.find(SPACE) != std::string_view::npos) return nullptr;
+
+
+//     std::vector<std::string> res_vec;
+//     std::string_view sv(text);
+//     autocomplete_trie.autocomplete(sv, res_vec);
+//     if (res_vec.size() == 0) {
+//         rl_attempted_completion_over = 1;
+//         return nullptr;
+//     }
+//     char** res = (char **) calloc(res_vec.size() + 1, sizeof(char*));
+//     for (int i = 0; i < res_vec.size(); i++){
+//         res[i] = (char*) calloc(res_vec[i].length() + 1, sizeof(char));
+//         strncpy(res[i], res_vec[i].data(), res_vec[i].length());
+//     }
+//     return res;
+// }
+char* commmand_completion_generator(const char* text, int state) {
+    static std::vector<std::string> res_vec;
+    static int index;
+    if (state == 0) {
+        res_vec.clear();
+        index = 0;
+
+        std::string_view sv(text);
+        autocomplete_trie.autocomplete(sv, res_vec);
+        if (res_vec.size() == 0) {
+            return nullptr;
+        }
+    }
+    if (index < res_vec.size())
+        return strdup(res_vec.at(index++).c_str());
+    return nullptr;
+}
+
 char** custom_completion_function(const char* text, int start, int end) {
+    // static int num_tabs = 0;
     if (start != 0 && rl_line_buffer[0] != DOUBLE_QUOTE) return nullptr; // in this case, it is a file, so we want to use filename completion (default behaviour for this function)
     std::string_view written{rl_line_buffer, static_cast<size_t>(start)};
     if (written.find(SPACE) != std::string_view::npos) return nullptr;
 
-
-    std::vector<std::string> res_vec;
-    std::string_view sv(text);
-    autocomplete_trie.autocomplete(sv, res_vec);
-    if (res_vec.size() == 0) {
-        rl_attempted_completion_over = 1;
-        return nullptr;
-    }
-    char** res = (char **) calloc(res_vec.size() + 1, sizeof(char*));
-    for (int i = 0; i < res_vec.size(); i++){
-        res[i] = (char*) calloc(res_vec[i].length() + 1, sizeof(char));
-        strncpy(res[i], res_vec[i].data(), res_vec[i].length());
-    }
-    return res;
+    return rl_completion_matches(text, commmand_completion_generator);
 }
 
-char* commmand_completion_generator(const char* text, int state) {
-    static std::vector<std::string> res;
-    if (state == 0) {
-        std::string_view sv(text);
-        autocomplete_trie.autocomplete(sv, res);
-
-    }
-    
-    return nullptr;
-}
 
 void initialize_readline(const EnvPath& pathenv) {
     rl_attempted_completion_function = custom_completion_function;
@@ -185,7 +203,6 @@ void initialize_readline(const EnvPath& pathenv) {
 
     std::vector<std::string> all_execs;
     for (const auto& path: pathenv) {
-        // std::cerr << "path: " << path.string() << "|\n";
         all_executables_in_dir(path, all_execs);
     }
 
