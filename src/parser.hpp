@@ -35,6 +35,7 @@ class Command {
 std::string get_cmd(std::string& s);
 std::string get_args(std::string& s);
 
+#define IS_CMD_BUILTIN(cmd) ((cmd.cmd_type) != CommandType::UNKNOWN)
 
 std::vector<Command> parse_input(const std::string& user_input);
 

@@ -146,10 +146,10 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
     commands.push_back(std::move(curr_cmd));
     for (auto& command: commands) {
+        trim(command.command);
         command.redirect = redirect(command.args);
         command.cmd_type = get_cmd_type(command.command);
         trim(command.args);
-        trim(command.command);
     }
     return commands; // all commands are necesseraly piped, as we do not support ';' 
 }

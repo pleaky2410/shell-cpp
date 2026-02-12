@@ -143,11 +143,17 @@ inline void tee_proc(const std::vector<Pipe>&pipes, const std::vector<std::pair<
 }
 
 
+struct ProcessLaunchInfo {
+    PipeIndex rpipe_idx;
+    PipeIndex wpipe_idx;
+    bool redirect;
+};
+
 
 void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
     std::vector<int> pids(commands.size());
     std::vector<Pipe> pipes; // all pipes
-    std::vector<std::pair<PipeIndex,PipeIndex>> pipes_per_process(commands.size(), {-1, -1}); // index for read pipe/write pipe, -1 for no pipe
+    std::vector<ProcessLaunchInfo> proc_launch_info(commands.size(), {-1, -1, false}); // index for read pipe/write pipe, -1 for no pipe
     std::vector<std::pair<PipeIndex,std::pair<PipeIndex, const RedirectInfo*>>> tee_process_pipes; // index for {read, {write, filename}} pipes for tee process;
     std::set<PipeIndex> close_all_pipes_ends_parent;
 
@@ -157,7 +163,8 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
     }
 
     for (int i = 0; i < commands.size() - 1; i++) {
-        if (commands[i].redirect.channel == REDIRECT_STDOUT) { // in this case, we need a tee process
+
+        if (commands[i].redirect.channel == REDIRECT_STDOUT and !IS_CMD_BUILTIN(commands[i + 1])) { // in this case, we need a tee process
             std::cerr << "None fall here!\n";
             Pipe read_pipe; // relative to tee process, it is write process for some other process
             Pipe write_pipe; // relative to tee process, it is read process for some other process
@@ -173,17 +180,31 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
             }
 
             std::pair<PipeIndex,std::pair<PipeIndex, const RedirectInfo*>> tee_prc;
-            pipes_per_process[i].second = pipes.size(); // write pipe for this process
+            proc_launch_info[i].wpipe_idx = pipes.size();
             tee_prc.first = pipes.size();
             pipes.push_back(std::move(read_pipe));
 
-            pipes_per_process[i + 1].first = pipes.size(); // read pipe for this process
+            proc_launch_info[i + 1].rpipe_idx = pipes.size(); // read pipe for this process
             tee_prc.second.first = pipes.size();
             tee_prc.second.second = &(commands[i].redirect);
             pipes.push_back(std::move(write_pipe));
 
             tee_process_pipes.push_back(std::move(tee_prc));
         } 
+
+        // builtin commands to not receive any input over stdin, so perform redirection immediately instead of tee proc
+        else if ((commands[i].redirect.channel == REDIRECT_STDOUT and IS_CMD_BUILTIN(commands[i + 1])) or commands[i].redirect.channel == REDIRECT_STDERR) {
+            proc_launch_info[i].redirect = true;
+        }
+
+        // in this case, we do not need a pipe bc builtin cmd is not going to need it, just route stdout to /dev/null
+        else if (commands[i].redirect.channel == NO_REDIRECT and IS_CMD_BUILTIN(commands[i + 1])) {
+            commands[i].redirect.append = false;
+            commands[i].redirect.fn = std::filesystem::path("/dev/null");
+            commands[i].redirect.channel = REDIRECT_STDOUT;
+            proc_launch_info[i].redirect = true;
+        }
+
         
         else {
             Pipe p; // pipe between this process and the next;
@@ -193,9 +214,9 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
                 exit(-1);
             }
 
-            pipes_per_process[i].second = pipes.size();
+            proc_launch_info[i].wpipe_idx = pipes.size();
             close_all_pipes_ends_parent.insert(pipes.size());
-            pipes_per_process[i + 1].first = pipes.size();
+            proc_launch_info[i + 1].rpipe_idx = pipes.size();
 
 
             pipes.push_back(std::move(p));
@@ -213,32 +234,32 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
         // child process
         if (pid == 0) {
             int index = i;
-            std::pair<PipeIndex,PipeIndex>& rw_pipes = pipes_per_process[index];
+            ProcessLaunchInfo& proc_linfo = proc_launch_info[index];
 
             // close all other pipes
             for (int j = 0; j < pipes.size(); j++) {
-                if (j != rw_pipes.first and j != rw_pipes.second) {
+                if (j != proc_linfo.rpipe_idx and j != proc_linfo.wpipe_idx) {
                     close(pipes[j][0]);
                     close(pipes[j][1]);
                 }
             }
 
-            if (rw_pipes.first != -1) {
-                const auto& rpipe =  pipes.at(rw_pipes.first);
+            if (proc_linfo.rpipe_idx != -1) {
+                const auto& rpipe =  pipes.at(proc_linfo.rpipe_idx);
                 dup2(rpipe[0], STDIN_FILENO);
                 close(rpipe[1]); // close write end
                 close(rpipe[0]); // close read end, as it is now duplicated (STDIN_FILENO already points there)
             }
 
-            if (rw_pipes.second != -1) {
-                const auto& wpipe =  pipes.at(rw_pipes.second);
+            if (proc_linfo.wpipe_idx != -1) {
+                const auto& wpipe =  pipes.at(proc_linfo.wpipe_idx);
                 dup2(wpipe[1], STDOUT_FILENO);
                 close(wpipe[0]); // close read end
                 close(wpipe[1]); // close write end, as it is now duplicated (STDOUT_FILENO already points there)
             }
 
 
-            bool needs_space = parse_command(commands.at(index), path_env, true, false);
+            bool needs_space = parse_command(commands.at(index), path_env, true, proc_linfo.redirect);
             if (needs_space) std::cout << std::endl;
             exit(0);
         }
