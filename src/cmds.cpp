@@ -91,6 +91,6 @@ void history_cmd(std::string& arg) {
     for (; i <= history_length; i++) {
         HIST_ENTRY* e = history_get(i);
         if (e and e->line)
-            std::cout << i << ": " << e->line << std::endl;
+            std::cout << '\t' <<  i << " " << e->line << std::endl;
     }
 }
