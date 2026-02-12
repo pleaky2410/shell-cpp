@@ -311,6 +311,10 @@ void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
     case CommandType::CD:
       cd_cmd(command.args);
       break;
+
+    case CommandType::HISTORY:
+      history_cmd(command.args);
+      break;
     
     case CommandType::TYPE:
       type_cmd(command.args, path_env);

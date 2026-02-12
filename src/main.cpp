@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <readline/readline.h>
+#include <readline/history.h>
 #include "cmds.hpp"
 #include "redirects.hpp"
 #include "launcher.hpp"
@@ -22,6 +23,7 @@ int main() {
   while (true) {
     char* line = readline("$ ");
     if (!line) continue;
+    if (*line) add_history(line);
 
 
     std::string user_input(line), trimmed_user_input;

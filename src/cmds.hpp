@@ -15,6 +15,7 @@ using EnvPath = std::vector<std::filesystem::path>;
 
 void type_cmd(const std::string& arg, const EnvPath& path_env);
 void cd_cmd(std::string& arg);
+void history_cmd(std::string& arg);
 
 
 inline std::pair<bool, std::string> get_executable_path(const std::string& exec_name, const EnvPath& path_env) {

@@ -39,6 +39,19 @@ inline std::string trim_copy(std::string s) {
     return s;
 }
 
+inline bool isint(const std::string& s, int* res) {
+    try {
+        size_t pos;
+        *res =  std::stoi(s, &pos);
+        if (pos != s.size()) return false;
+        return true;
+    } catch (const std::invalid_argument&) {
+        return false;
+    } catch (const std::out_of_range&) {
+        return false;
+    }
+}
+
 
 
 

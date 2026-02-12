@@ -8,7 +8,7 @@
 #include <vector>
 #include <readline/readline.h>
 
-enum CommandType {ECHO, EXIT, TYPE, PWD, CD, UNKNOWN};
+enum CommandType {ECHO, EXIT, TYPE, PWD, CD, HISTORY, UNKNOWN};
 
 const std::map<std::string_view, CommandType> cmds_map = {
     {"echo", ECHO},
@@ -16,6 +16,7 @@ const std::map<std::string_view, CommandType> cmds_map = {
     {"type", TYPE},
     {"pwd", PWD},
     {"cd", CD},
+    {"history", HISTORY},
 };
 
 

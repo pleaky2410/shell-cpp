@@ -4,6 +4,7 @@
 #include <spawn.h>
 #include <sys/wait.h>
 #include <sstream>
+#include <readline/history.h>
 
 
 void type_cmd(const std::string& arg, const EnvPath& path_env) {
@@ -76,5 +77,20 @@ void cd_cmd(std::string& arg) {
 
     if (ec){
         std::cerr << "cd: " << arg << ": " << ec.message() << std::endl;
+    }
+}
+
+
+void history_cmd(std::string& arg) {
+    int lastn;
+    int i = 1;
+    if (!arg.empty() and isint(arg, &lastn)) {
+        i = history_length - lastn + 1;
+    }
+
+    for (; i <= history_length; i++) {
+        HIST_ENTRY* e = history_get(i);
+        if (e and e->line)
+            std::cout << i << ": " << e->line << std::endl;
     }
 }
