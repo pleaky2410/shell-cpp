@@ -32,7 +32,7 @@ inline std::pair<bool, std::string> get_executable_path(const std::string& exec_
     return {false, ""};
 }
 
-void run_external_executable(const std::filesystem::path& exec_path, const std::string& args, bool exec_same_proc);
+void run_external_executable(const std::filesystem::path& exec_path, std::vector<std::string>& args, bool exec_same_proc);
 
 
 #endif

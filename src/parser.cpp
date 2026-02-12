@@ -19,11 +19,11 @@
 #define TILDE '~'
 #define PIPE '|'
 
-#define ADD_IF_NOT_BUILTIN(has_added_type, cmd, c)\
-    do {\
-        if ((has_added_type) and (cmd).cmd_type == CommandType::UNKNOWN) {\ 
-            add_to_command((cmd), (c), false);\
-        }\
+#define ADD_IF_NOT_BUILTIN(has_added_type, cmd, c) \
+    do { \
+        if ((has_added_type) and (cmd).cmd_type == CommandType::UNKNOWN) { \
+            add_to_command((cmd), (c), false); \
+        } \
     } while(false)
 
 static Trie autocomplete_trie{};
@@ -47,9 +47,15 @@ std::string get_args(std::string& s) {
 }
 
 
-inline void add_to_command(Command& cmd, char c, bool incmd)  {
+inline void add_to_command(Command& cmd, char c, bool incmd, bool newtoken=false)  {
     if (incmd) cmd.command.push_back(c);
-    else cmd.args.push_back(c);
+    else {
+        cmd.args.push_back(c);
+        if (newtoken)
+            cmd.argv.emplace_back();
+        else
+            cmd.argv.back().push_back(c);
+    }
 }
 
 inline char peek_next_char(const std::string::iterator& it, const std::string& iterated) {
@@ -101,7 +107,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 //     add_to_command(curr_cmd, SPACE, incmd);
                 if (state == NO_INSIDE){
                     incmd = false;
-                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd);
+                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd, true);
                 } else
                     add_to_command(curr_cmd, SPACE, incmd);
                 break;
@@ -175,8 +181,6 @@ std::vector<Command> parse_input(const std::string& user_input) {
     }
     return commands; // all commands are necesseraly piped, as we do not support ';' 
 }
-
-
 
 
 // char** custom_completion_function(const char* text, int start, int end) {

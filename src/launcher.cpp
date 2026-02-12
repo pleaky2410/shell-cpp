@@ -325,7 +325,7 @@ void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
 
       // this is an executable program in our PATH, let's run it
       if (isexec.first)  { 
-        run_external_executable(std::filesystem::path(isexec.second), command.args, extern_exec_same_proc);
+        run_external_executable(std::filesystem::path(isexec.second), command.argv, extern_exec_same_proc);
         break;
       }
 

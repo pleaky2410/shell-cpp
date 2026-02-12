@@ -26,27 +26,27 @@ void type_cmd(const std::string& arg, const EnvPath& path_env) {
 }
 
 
-void run_external_executable(const std::filesystem::path& exec_path, const std::string& args, bool exec_same_proc) {
-    std::vector<std::string> tokens;
-    std::istringstream ss(args);
-    std::string token;
-    while (ss >> token) {
-        tokens.push_back(token);
-    }
+void run_external_executable(const std::filesystem::path& exec_path, std::vector<std::string>& argv, bool exec_same_proc) {
+    // std::vector<std::string> tokens;
+    // std::istringstream ss(args);
+    // std::string token;
+    // while (ss >> token) {
+    //     tokens.push_back(token);
+    // }
 
-    std::vector<char*> argv(tokens.size() + 2); 
+    std::vector<char*> argv_cstr(argv.size() + 2); 
     int i = 0;
     auto program_name = exec_path.filename().string();
-    argv[i++] = program_name.data();
+    argv_cstr[i++] = program_name.data();
 
-    for (auto& it: tokens) {
-        argv[i++] = it.data();
+    for (auto& it: argv) {
+        argv_cstr[i++] = it.data();
     }
-    argv[i] = nullptr;
+    argv_cstr[i] = nullptr;
 
     if (exec_same_proc) {
         // std::cout << "Going to run executable in same proc: " << exec_path.string() << std::endl << std::flush;
-        execv(const_cast<char*>(exec_path.c_str()), argv.data());
+        execv(const_cast<char*>(exec_path.c_str()), argv_cstr.data());
         perror("Execv failed");
         exit(-1);
     }
@@ -60,7 +60,7 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
     // executing in child process
     if (pid == 0) {
         // std::cout << "Going to run executable in new proc: " << exec_path.string() << std::endl << std::flush;
-        execv(const_cast<char*>(exec_path.c_str()), argv.data());
+        execv(const_cast<char*>(exec_path.c_str()), argv_cstr.data());
         perror("Execv failed");
         exit(-1);
     }

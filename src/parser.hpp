@@ -29,6 +29,7 @@ class Command {
     public:
         std::string command;
         std::string args;
+        std::vector<std::string> argv;
         RedirectInfo redirect;
         CommandType cmd_type;
 };
