@@ -258,9 +258,7 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
                 close(wpipe[1]); // close write end, as it is now duplicated (STDOUT_FILENO already points there)
             }
 
-
-            bool needs_space = parse_command(commands.at(index), path_env, true, proc_linfo.redirect);
-            if (needs_space) std::cout << std::endl;
+            parse_command(commands.at(index), path_env, true, proc_linfo.redirect);
             exit(0);
         }
 
@@ -290,7 +288,7 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
 
 
 
-bool parse_command(Command& command, const EnvPath& path_env, bool extern_exec_same_proc, bool redirect) { 
+void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_same_proc, bool redirect) { 
     if (command.cmd_type == CommandType::EXIT) {
       exit(0);
     }
@@ -300,24 +298,23 @@ bool parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
         redirect_to_file(command.redirect);
     }
 
-    bool space = true;
     switch (command.cmd_type)
     {
     case CommandType::ECHO:
-      std::cout << command.args;
+      std::cout << command.args << std::endl;
       break;
     
     case CommandType::PWD:
-      std::cout << std::filesystem::current_path().string();
+      std::cout << std::filesystem::current_path().string() << std::endl;
       break;
     
     case CommandType::CD:
       cd_cmd(command.args);
-      space = false;
       break;
     
     case CommandType::TYPE:
       type_cmd(command.args, path_env);
+      std::cout << std::endl;
       break;
     
     case CommandType::UNKNOWN: {
@@ -326,11 +323,10 @@ bool parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
       // this is an executable program in our PATH, let's run it
       if (isexec.first)  { 
         run_external_executable(std::filesystem::path(isexec.second), command.args, extern_exec_same_proc);
-        space = false;
         break;
       }
 
-      std::cout << command.command << ": command not found";
+      std::cout << command.command << ": command not found\n";
       break;
     }
 
@@ -340,6 +336,6 @@ bool parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
   
     // if executable runs in the same process, this will never run, bu thats okay because it means this was just a child process
     if (redirect and command.redirect.channel != NO_REDIRECT) undo_redirect(command.redirect);
-    return space;
+    return;
 }
 
