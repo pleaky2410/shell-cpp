@@ -80,6 +80,13 @@ void cd_cmd(std::string& arg) {
     }
 }
 
+void exit_cmd() {
+    char* histfile = std::getenv("HISTFILE");
+    if (histfile == nullptr) exit(0);
+
+    append_history(history_length - hist_num_lines_start, histfile);
+    exit(0);
+}
 
 void history_cmd(std::string& arg) {
     int lastn;

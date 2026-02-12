@@ -289,9 +289,8 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
 
 
 void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_same_proc, bool redirect) { 
-    if (command.cmd_type == CommandType::EXIT) {
-      exit(0);
-    }
+    if (command.cmd_type == CommandType::EXIT)
+        exit_cmd();
 
     // change stdout and stderr
     if (redirect and command.redirect.channel != NO_REDIRECT) {

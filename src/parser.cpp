@@ -1,6 +1,7 @@
 #include "parser.hpp"
 #include "helpers.hpp"
 #include "trie.hpp"
+#include "cmds.hpp"
 #include <string_view>
 #include <string.h>
 #include <readline/history.h>
@@ -15,7 +16,6 @@
 #define SPACE ' '
 #define TILDE '~'
 #define PIPE '|'
-
 
 static Trie autocomplete_trie{};
 
@@ -219,6 +219,11 @@ void initialize_readline(const EnvPath& pathenv) {
     autocomplete_trie.insert("pwd");
     autocomplete_trie.insert("cd");
     autocomplete_trie.insert("type");
+
+    char* histfile = std::getenv("HISTFILE");
+    if (histfile != nullptr and *histfile){
+        hist_num_lines_start = read_history(histfile);
+    }
 
 
     std::vector<std::string> all_execs;
