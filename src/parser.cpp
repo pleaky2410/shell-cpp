@@ -3,6 +3,8 @@
 #include "trie.hpp"
 #include "cmds.hpp"
 #include <string_view>
+#include <filesystem>
+#include <fstream>
 #include <string.h>
 #include <readline/history.h>
 
@@ -222,12 +224,23 @@ void initialize_readline(const EnvPath& pathenv) {
 
     char* histfile = std::getenv("HISTFILE");
     if (histfile != nullptr and *histfile){
-        int res = read_history(histfile);
-        if (res != 0){
-            perror("read_history");
-            exit(-1);
+        std::filesystem::path p(histfile);
+        bool read_hist = false;
+        if (std::filesystem::exists(p) and std::filesystem::is_regular_file(p)) {
+            std::ifstream s(p, std::ios::in);
+            if (s.is_open()) {
+               read_hist = true;
+            }
         }
-        hist_num_lines_start = history_length;
+
+        if (read_hist) {
+            int res = read_history(histfile);
+            if (res != 0){
+                perror("read_history");
+                exit(-1);
+            }
+            hist_num_lines_start = history_length;
+        }
     }
 
 
