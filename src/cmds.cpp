@@ -7,6 +7,8 @@
 #include <readline/history.h>
 
 
+int hist_num_lines_start = 0;
+
 void type_cmd(const std::string& arg, const EnvPath& path_env) {
     if (get_cmd_type(arg) != CommandType::UNKNOWN) {
         std::cout << arg << " is a shell builtin";

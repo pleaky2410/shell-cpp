@@ -11,8 +11,8 @@
 
 using EnvPath = std::vector<std::filesystem::path>;
 
-inline int hist_num_lines_start; // how many lines of history already existed on startup
 
+extern int hist_num_lines_start; // how many lines of history already existed on startup
 
 
 void type_cmd(const std::string& arg, const EnvPath& path_env);

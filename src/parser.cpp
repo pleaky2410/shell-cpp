@@ -222,7 +222,12 @@ void initialize_readline(const EnvPath& pathenv) {
 
     char* histfile = std::getenv("HISTFILE");
     if (histfile != nullptr and *histfile){
-        hist_num_lines_start = read_history(histfile);
+        int res = read_history(histfile);
+        if (res != 0){
+            perror("read_history");
+            exit(-1);
+        }
+        hist_num_lines_start = history_length;
     }
 
 
