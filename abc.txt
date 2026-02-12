@@ -1,0 +1,6 @@
+rm abc.txt 
+ls
+pwd
+ls
+pwd
+exit
