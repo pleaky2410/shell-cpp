@@ -132,15 +132,15 @@ void history_cmd(std::string& arg) {
 
             // append all commands since last command 
             int i ;
-            for (i = history_length - 1; i > 0; i++) {
+            for (i = history_length - 1; i > 0; i--) {
                 HIST_ENTRY* e = history_get(i);
                 if (!e or !e->line) continue;
                 std::string_view sv(e->line);
                 if (sv.starts_with("history -a")) break;
             }
 
-            int j = history_length - i;
-            if (append_history(1, fn.c_str()) != 0){
+            int j = history_length - i + 1;
+            if (append_history(j, fn.c_str()) != 0){
                 perror("append_history");
                 exit(-1);
             }
