@@ -139,7 +139,7 @@ void history_cmd(std::string& arg) {
                 if (sv.starts_with("history -a")) break;
             }
 
-            int j = history_length - i + 1;
+            int j = history_length - i;
             if (append_history(j, fn.c_str()) != 0){
                 perror("append_history");
                 exit(-1);
