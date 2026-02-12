@@ -82,12 +82,12 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
         switch (*it) {
             case SPACE:
-                if (state == NO_INSIDE and last != SPACE and last != PIPE){
-                    incmd = false;
-                    add_to_command(curr_cmd, SPACE, incmd);
-                // if (state == NO_INSIDE){
+                // if (state == NO_INSIDE and last != SPACE and last != PIPE){
                 //     incmd = false;
-                //     if (last != SPACE and last != PIPE) add_to_command(curr_cmd, SPACE, incmd);
+                //     add_to_command(curr_cmd, SPACE, incmd);
+                if (state == NO_INSIDE){
+                    incmd = false;
+                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd);
                 } else
                     add_to_command(curr_cmd, SPACE, incmd);
                 break;
