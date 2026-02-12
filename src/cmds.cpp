@@ -89,9 +89,44 @@ void history_cmd(std::string& arg) {
         i = history_length - lastn + 1;
     } else {
         std::istringstream ss(arg);
-        std::string opt, fn;
+        std::string opt;
+        if (!(ss >> opt) or opt[0] != '-') {
+            std::cerr << "history does not recognize the arguments\n";
+            exit(-1);
+        }
+
+        switch (opt[1])
+        {
+        case 'r': {
+            std::string fn;
+            if (!(ss >> fn)) {
+                std::cerr << "history does not recognize the arguments\n";
+                exit(-1);
+            }
+            if (read_history(fn.c_str()) != 0){
+                perror("read_history");
+                exit(-1);
+            }
+            break;
+        }
+        
+        case 'w': {
+            std::string fn;
+            if (!(ss >> fn)) {
+                std::cerr << "history does not recognize the arguments\n";
+                exit(-1);
+            }
+            if (write_history(fn.c_str()) != 0){
+                perror("write_history");
+                exit(-1);
+            }
+        }
+
+
+        default:
+            break;
+        }
         if (ss >> opt >> fn and opt == "-r" and !fn.empty()) {
-            read_history(fn.c_str());
         }
     }
 
