@@ -2,6 +2,7 @@
 #define REDIRECTS_HPP
 
 #include <string>
+#include <filesystem>
 #define REDIRECT_STDOUT 1
 #define REDIRECT_STDERR 2
 #define NO_REDIRECT 0
@@ -10,6 +11,8 @@ typedef struct RedirectInfo {
     int channel; // whether it is stdout or stderr
     int saved_fd; // fd of stdout or stderr
     int open_file_fd; // fd of the file where writing is being redirected to
+    std::filesystem::path fn; // file name
+    bool append; // whether to append to file or not;
 } RedirectInfo ;
 
 
@@ -18,6 +21,8 @@ typedef struct RedirectInfo {
 // changes args to actual command arguments
 // returns the 
 RedirectInfo redirect(std::string& args);
+
+void redirect_to_file(RedirectInfo& rinfo);
 
 // replaces the file to normal stdout/stderr
 void undo_redirect(RedirectInfo& arg);

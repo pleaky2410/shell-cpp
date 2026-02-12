@@ -23,7 +23,7 @@ void type_cmd(const std::string& arg, const EnvPath& path_env) {
 }
 
 
-void run_external_executable(const std::filesystem::path& exec_path, const std::string& args) {
+void run_external_executable(const std::filesystem::path& exec_path, const std::string& args, bool exec_same_proc) {
     std::vector<std::string> tokens;
     std::istringstream ss(args);
     std::string token;
@@ -41,6 +41,13 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
     }
     argv[i] = nullptr;
 
+    if (exec_same_proc) {
+        // std::cout << "Going to run executable in same proc: " << exec_path.string() << std::endl << std::flush;
+        execv(const_cast<char*>(exec_path.c_str()), argv.data());
+        perror("Execv failed");
+        exit(-1);
+    }
+
     pid_t pid = fork();
     if (pid == -1) { 
         perror("Fork failed!");
@@ -49,13 +56,13 @@ void run_external_executable(const std::filesystem::path& exec_path, const std::
 
     // executing in child process
     if (pid == 0) {
+        // std::cout << "Going to run executable in new proc: " << exec_path.string() << std::endl << std::flush;
         execv(const_cast<char*>(exec_path.c_str()), argv.data());
         perror("Execv failed");
-        _exit(127);
+        exit(-1);
     }
 
     waitpid(pid, nullptr, 0);
-
     return;
 }
 

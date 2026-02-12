@@ -13,6 +13,7 @@
 #define BACKSLASH '\\'
 #define SPACE ' '
 #define TILDE '~'
+#define PIPE '|'
 
 
 static Trie autocomplete_trie{};
@@ -53,6 +54,7 @@ inline char peek_next_char(const std::string::iterator& it, const std::string& i
 
 std::vector<Command> parse_input(const std::string& user_input) {
     auto uinput = trim_copy(user_input);
+    std::vector<Command> commands;
     Command curr_cmd;
     bool incmd = true; // are we reading the command or its args? the command is everything before the first space (or until the first quotation ends)
     int state = NO_INSIDE;
@@ -77,9 +79,12 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
         switch (*it) {
             case SPACE:
-                if (state == NO_INSIDE){
+                if (state == NO_INSIDE and last != SPACE and last != PIPE){
                     incmd = false;
-                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd);
+                    add_to_command(curr_cmd, SPACE, incmd);
+                // if (state == NO_INSIDE){
+                //     incmd = false;
+                //     if (last != SPACE and last != PIPE) add_to_command(curr_cmd, SPACE, incmd);
                 } else
                     add_to_command(curr_cmd, SPACE, incmd);
                 break;
@@ -123,6 +128,14 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 break;
             }
 
+            case PIPE: 
+                commands.push_back(std::move(curr_cmd));
+                curr_cmd = Command();
+                incmd = true;
+                break;
+
+
+
             default:
                 add_to_command(curr_cmd, *it, incmd);
                 break;
@@ -131,11 +144,14 @@ std::vector<Command> parse_input(const std::string& user_input) {
         last = *it;
     }
 
-    curr_cmd.redirect = redirect(curr_cmd.args); // checks if there is a redirection operator in the arguments of this command and applies redirection if it is the case
-    curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
-    trim(curr_cmd.args);
-    trim(curr_cmd.command);
-    return {curr_cmd};
+    commands.push_back(std::move(curr_cmd));
+    for (auto& command: commands) {
+        command.redirect = redirect(command.args);
+        command.cmd_type = get_cmd_type(command.command);
+        trim(command.args);
+        trim(command.command);
+    }
+    return commands; // all commands are necesseraly piped, as we do not support ';' 
 }
 
 

@@ -2,6 +2,7 @@
 #include "helpers.hpp"
 #include <unistd.h>
 #include <fcntl.h>
+#include <filesystem>
 
 
 #define SYM_REDIRECT_STDOUT "1>"
@@ -15,20 +16,20 @@
 
 // function that acutally performs the redirection
 // chanel is either stdout or stderr
-// returns the saved fd of stdout or stderr
-inline RedirectInfo redirect_to_file(std::filesystem::path& file, int channel, bool append=false) {
+// adds fds to struct
+void redirect_to_file(RedirectInfo& rinfo) {
     // check if file exists
     auto flags =  O_CREAT  | O_WRONLY;
-    if (append) flags = flags | O_APPEND;
+    if (rinfo.append) flags = flags | O_APPEND;
 
-    int file_fd = open(file.c_str(), flags, S_IRUSR | S_IWUSR);
+    int file_fd = open(rinfo.fn.c_str(), flags, S_IRUSR | S_IWUSR);
     if (file_fd == -1) {
-        std::cerr << "Could not open file " << file.c_str() << std::endl;
-        exit(127);
+        perror("open");
+        exit(-1);
     }
 
     int bookmark_exist_stream;
-    if (channel == REDIRECT_STDOUT) {
+    if (rinfo.channel == REDIRECT_STDOUT) {
         bookmark_exist_stream = dup(STDOUT_FILENO);
         dup2(file_fd, STDOUT_FILENO);
     }
@@ -37,7 +38,8 @@ inline RedirectInfo redirect_to_file(std::filesystem::path& file, int channel, b
         dup2(file_fd, STDERR_FILENO);
     }
 
-    return {channel, bookmark_exist_stream, file_fd};
+    rinfo.saved_fd = bookmark_exist_stream;
+    rinfo.open_file_fd = file_fd;
 }
 
 RedirectInfo redirect(std::string& args) {
@@ -100,7 +102,7 @@ RedirectInfo redirect(std::string& args) {
     }
 
     auto fp = std::filesystem::path(file_path);
-    return redirect_to_file(fp, res, append);
+    return {res, -1, -1, fp, append};
 }
 
 void undo_redirect(RedirectInfo& arg) {
