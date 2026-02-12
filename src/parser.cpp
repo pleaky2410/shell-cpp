@@ -3,6 +3,7 @@
 #include "trie.hpp"
 #include <string_view>
 #include <string.h>
+#include <readline/history.h>
 
 #define NO_INSIDE 0
 #define INSIDE_SINGLE_QUOTES 1
@@ -208,6 +209,9 @@ char** custom_completion_function(const char* text, int start, int end) {
 
 void initialize_readline(const EnvPath& pathenv) {
     rl_attempted_completion_function = custom_completion_function;
+    using_history();
+    // rl_bind_keyseq("\e[A", rl_get_previous_history);
+    // rl_bind_keyseq("\e[B", rl_get_next_history);
     
     // insert in trie builtin commands
     autocomplete_trie.insert("echo");

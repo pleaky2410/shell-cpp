@@ -83,10 +83,18 @@ void cd_cmd(std::string& arg) {
 
 void history_cmd(std::string& arg) {
     int lastn;
-    int i = 1;
-    if (!arg.empty() and isint(arg, &lastn)) {
+    int i;
+    if (arg.empty()) i = 1;
+    else if (isint(arg, &lastn)) {
         i = history_length - lastn + 1;
+    } else {
+        std::istringstream ss(arg);
+        std::string opt, fn;
+        if (ss >> opt >> fn and opt == "-r" and !fn.empty()) {
+            read_history(fn.c_str());
+        }
     }
+
 
     for (; i <= history_length; i++) {
         HIST_ENTRY* e = history_get(i);
