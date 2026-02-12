@@ -19,6 +19,13 @@
 #define TILDE '~'
 #define PIPE '|'
 
+#define ADD_IF_NOT_BUILTIN(has_added_type, cmd, c)\
+    do {\
+        if ((has_added_type) and (cmd).cmd_type == CommandType::UNKNOWN) {\ 
+            add_to_command((cmd), (c), false);\
+        }\
+    } while(false)
+
 static Trie autocomplete_trie{};
 
 // get first word
@@ -63,6 +70,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
     int state = NO_INSIDE;
     bool escaped = false;
     char last = 'a';  // random char, only matters it is not a space or special char
+    bool has_put_type_cmd = false;
     
 
     for (auto it = uinput.begin(); it != uinput.end(); it++) {
@@ -78,6 +86,12 @@ std::vector<Command> parse_input(const std::string& user_input) {
             add_to_command(curr_cmd, *it, incmd);
             escaped = false;
             continue;
+        }
+
+        if (!incmd and !has_put_type_cmd) {
+            has_put_type_cmd = true;
+            trim(curr_cmd.command);
+            curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
         }
 
         switch (*it) {
@@ -97,8 +111,10 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 if (state == INSIDE_SINGLE_QUOTES){
                     // incmd = false; cannot put here I think because we can have consecutive quotes 
                     state = NO_INSIDE;
+                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
                 } else if (state == NO_INSIDE){
                     state = INSIDE_SINGLE_QUOTES;
+                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
                 } else {
                     add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
                 }
@@ -107,8 +123,10 @@ std::vector<Command> parse_input(const std::string& user_input) {
             case DOUBLE_QUOTE:
                 if (state == NO_INSIDE) {
                     state = INSIDE_DOUBLE_QUOTES;
+                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
                 } else {
                     state = NO_INSIDE; // we were inside double quotes and they were not escaped
+                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
                 }
                 break;
             
@@ -135,6 +153,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 commands.push_back(std::move(curr_cmd));
                 curr_cmd = Command();
                 incmd = true;
+                has_put_type_cmd = false;
                 break;
 
 
@@ -149,9 +168,9 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
     commands.push_back(std::move(curr_cmd));
     for (auto& command: commands) {
-        trim(command.command);
+        // trim(command.command);
         command.redirect = redirect(command.args);
-        command.cmd_type = get_cmd_type(command.command);
+        // command.cmd_type = get_cmd_type(command.command);
         trim(command.args);
     }
     return commands; // all commands are necesseraly piped, as we do not support ';' 
