@@ -31,7 +31,8 @@ int main() {
 
     if (commands.size() == 1) {
       auto& cmd = commands.front();
-      parse_command(cmd, path_env, false);
+      bool needs_space = parse_command(cmd, path_env, false);
+      if (needs_space) std::cout << std::endl;
     } else {
       launch_commands(commands, path_env);
     }

@@ -8,6 +8,6 @@
 
 
 void launch_commands(std::vector<Command>& commands, const EnvPath& path_env);
-void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_same_proc, bool redirect = true);
+bool parse_command(Command& command, const EnvPath& path_env, bool extern_exec_same_proc, bool redirect = true);
 
 #endif
