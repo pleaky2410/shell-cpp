@@ -27,7 +27,6 @@ int main() {
 
 
     std::string user_input(line), trimmed_user_input;
-    // getline(std::cin, user_input);
     trimmed_user_input = trim_copy(user_input);
     std::vector<Command> commands = parse_input(trimmed_user_input);
 
