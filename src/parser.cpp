@@ -107,12 +107,14 @@ std::vector<Command> parse_input(const std::string& user_input) {
         // easy rule: if inside single quotes, everything is literal (but a single quote)
         if (*it != SINGLE_QUOTE && state == INSIDE_SINGLE_QUOTES){
             add_to_command(curr_cmd, *it, incmd);
+            last = *it;
             continue;
         }
 
         // easy rule: if character is escaped, just add it and next char is not escaped
         if (escaped) {
             add_to_command(curr_cmd, *it, incmd);
+            last = *it;
             escaped = false;
             continue;
         }
@@ -153,7 +155,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 else
                     state = NO_INSIDE; // we were inside double quotes and they were not escaped
                 
-                if (last != DOUBLE_QUOTE and std::next(it)!= uinput.end() and peek_next_char(it, uinput) != DOUBLE_QUOTE)
+                if (std::next(it) == uinput.end() or (last != DOUBLE_QUOTE and peek_next_char(it, uinput) != DOUBLE_QUOTE))
                     add_to_command(curr_cmd, DOUBLE_QUOTE, incmd);
                 break;
             
