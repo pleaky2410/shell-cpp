@@ -89,13 +89,24 @@ void exit_cmd() {
     exit(0);
 }
 
+void inline print_hist(int i) {
+    for (; i <= history_length; i++) {
+        HIST_ENTRY* e = history_get(i);
+        if (e and e->line)
+            std::cout << '\t' <<  i << " " << e->line << std::endl;
+    }
+}
+
 void history_cmd(std::vector<std::string>& argv) {
     int lastn;
     int i;
-    if (argv.size() == 0) i = 1;
-    else if (argv.size() == 1 and isint(argv.front(), &lastn)) {
-        i = history_length - lastn + 1;
-    } else {
+
+    if (argv.size() == 0) print_hist(1);
+
+    else if (argv.size() == 1 and isint(argv.front(), &lastn))
+        print_hist(history_length - lastn + 1);
+
+    else {
         if (argv.size() != 2 or argv.front()[0] != '-' or argv.front().size() != 2) {
             std::cerr << "history does not recognize the arguments\n";
             exit(-1);
@@ -140,12 +151,5 @@ void history_cmd(std::vector<std::string>& argv) {
         default:
             break;
         }
-    }
-
-
-    for (; i <= history_length; i++) {
-        HIST_ENTRY* e = history_get(i);
-        if (e and e->line)
-            std::cout << '\t' <<  i << " " << e->line << std::endl;
     }
 }
