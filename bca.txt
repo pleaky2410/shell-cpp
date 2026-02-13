@@ -1,6 +1,0 @@
-echo apple strawberry
-apple strawberry
-
-history
-ls
-exit

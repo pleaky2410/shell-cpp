@@ -118,9 +118,6 @@ std::vector<Command> parse_input(const std::string& user_input) {
                     state = INSIDE_SINGLE_QUOTES;
                 else
                     add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
-
-                // if (std::next(it) == uinput.end() or (last != SINGLE_QUOTE and peek_next_char(it, uinput) != SINGLE_QUOTE))
-                //     add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
                 break;
 
             case DOUBLE_QUOTE:
@@ -128,9 +125,6 @@ std::vector<Command> parse_input(const std::string& user_input) {
                     state = INSIDE_DOUBLE_QUOTES;
                 else
                     state = NO_INSIDE; // we were inside double quotes and they were not escaped
-                
-                // if (std::next(it) == uinput.end() or (last != DOUBLE_QUOTE and peek_next_char(it, uinput) != DOUBLE_QUOTE))
-                //     add_to_command(curr_cmd, DOUBLE_QUOTE, incmd);
                 break;
             
             case BACKSLASH:
