@@ -77,57 +77,12 @@ RedirectInfo redirect(std::vector<std::string>& argv) {
         file_path = *std::next(it);
         res = REDIRECT_STDERR;
     }
-    // // redirect stdout with append
-    // if ((start = args.find(SYM_REDIRECT_STDOUT_APPEND)) != std::string::npos) {
-    //     file_path = args.substr(start + 3);
-    //     res =  REDIRECT_STDOUT;
-    //     append = true;
-    // }
-
-    // // redirect stderr with append
-    // else if ((start = args.find(SYM_REDIRECT_STDERR_APPEND)) != std::string::npos) {
-    //     file_path = args.substr(start + 3);
-    //     res = REDIRECT_STDERR;
-    //     append = true;
-    // }
-
-    // // redirect stdout with append (default)
-    // else if ((start = args.find(SYM_REDIRECT_DEFAULT_APPEND)) != std::string::npos) {
-    //     file_path = args.substr(start + 2);
-    //     res =  REDIRECT_STDOUT;
-    //     append = true;
-    // }
-
-    // // redirect stdout
-    // else if ((start = args.find(SYM_REDIRECT_STDOUT)) != std::string::npos) {
-    //     file_path = args.substr(start + 2);
-    //     res = REDIRECT_STDOUT;
-    // } 
-    
-    // // redirect stderr 
-    // else if ((start = args.find(SYM_REDIRECT_STDERR)) != std::string::npos) {
-    //     file_path = args.substr(start + 2);
-    //     res =  REDIRECT_STDERR;
-    // }
-
-    // // redirect stdout (default symbol); needs to be the last to be checked otherwise overwrites the others
-    // else if ((start = args.find(SYM_REDIRECT_DEFAULT)) != std::string::npos) {
-    //     file_path = args.substr(start + 1);
-    //     res =  REDIRECT_STDOUT;
-    // }
 
     else
         return {NO_REDIRECT, -1, -1};
 
     argv.erase(it, argv.end());
-    // args = args.substr(0, start);
     trim(file_path);
-    // trim(args);
-
-   // if (file_path.find(' ') != std::string::npos) {
-    //     std::cerr << "Not a valid file path for redirection\n";
-    //     exit(127);
-    // }
 
     auto fp = std::filesystem::path(file_path);
     return {res, -1, -1, fp, append};

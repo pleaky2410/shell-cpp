@@ -53,15 +53,6 @@ inline void add_to_command(Command& cmd, char c, bool incmd, bool newtoken=false
         cmd.argv.emplace_back();
     else
         cmd.argv.back().push_back(c);
-
-    // else {
-    //     cmd.args.push_back(c);
-    //     if (newtoken)
-    //         cmd.argv.emplace_back();
-    //     else
-    //         cmd.argv.back().push_back(c);
-    // }
-
 }
 
 inline void add_to_command(Command& cmd, std::string s, bool incmd, bool newtoken=false)  {
@@ -70,15 +61,6 @@ inline void add_to_command(Command& cmd, std::string s, bool incmd, bool newtoke
         cmd.argv.emplace_back();
     else
         cmd.argv.back() += s;
-
-    // else {
-    //     cmd.args.push_back(c);
-    //     if (newtoken)
-    //         cmd.argv.emplace_back();
-    //     else
-    //         cmd.argv.back().push_back(c);
-    // }
-
 }
 
 inline char peek_next_char(const std::string::iterator& it, const std::string& iterated) {
@@ -99,7 +81,6 @@ std::vector<Command> parse_input(const std::string& user_input) {
     int state = NO_INSIDE;
     bool escaped = false;
     char last = 'a';  // random char, only matters it is not a space or special char
-    // bool has_put_type_cmd = false;
     
 
     for (auto it = uinput.begin(); it != uinput.end(); it++) {
@@ -119,21 +100,12 @@ std::vector<Command> parse_input(const std::string& user_input) {
             continue;
         }
 
-        // if (!incmd and !has_put_type_cmd) {
-        //     has_put_type_cmd = true;
-        //     trim(curr_cmd.command);
-        //     curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
-        // }
 
         switch (*it) {
             case SPACE:
                 if (state == NO_INSIDE and last != SPACE and last != PIPE){
                     incmd = false;
                     add_to_command(curr_cmd, SPACE, incmd, true);
-                // if (state == NO_INSIDE){
-                //     if (last != SPACE and last != PIPE)
-                //         incmd = false;
-                //     if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd, true);
                 } else if (state != NO_INSIDE)
                     add_to_command(curr_cmd, SPACE, incmd);
                 break;
@@ -171,15 +143,9 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 }
                 break;
             
-            case TILDE: { // in this case we know that it is not escaped, so we just have to add the home directory to the command
-                add_to_command(curr_cmd, get_home_directory(), incmd, false);
-                // auto homedir = get_home_directory();
-
-                // if (incmd) curr_cmd.command += homedir.string();
-                // else add_to_command(curr_cmd, homedir.string(), false, )
-                // // else curr_cmd.args += homedir.string();
+            case TILDE: // in this case we know that it is not escaped, so we just have to add the home directory to the command
+                add_to_command(curr_cmd, get_home_directory(), incmd);
                 break;
-            }
 
             case PIPE: 
                 commands.push_back(std::move(curr_cmd));
@@ -213,28 +179,6 @@ std::vector<Command> parse_input(const std::string& user_input) {
     return commands; // all commands are necesseraly piped, as we do not support ';' 
 }
 
-
-// char** custom_completion_function(const char* text, int start, int end) {
-//     // static int num_tabs = 0;
-//     if (start != 0 && rl_line_buffer[0] != DOUBLE_QUOTE) return nullptr; // in this case, it is a file, so we want to use filename completion (default behaviour for this function)
-//     std::string_view written{rl_line_buffer, static_cast<size_t>(start)};
-//     if (written.find(SPACE) != std::string_view::npos) return nullptr;
-
-
-//     std::vector<std::string> res_vec;
-//     std::string_view sv(text);
-//     autocomplete_trie.autocomplete(sv, res_vec);
-//     if (res_vec.size() == 0) {
-//         rl_attempted_completion_over = 1;
-//         return nullptr;
-//     }
-//     char** res = (char **) calloc(res_vec.size() + 1, sizeof(char*));
-//     for (int i = 0; i < res_vec.size(); i++){
-//         res[i] = (char*) calloc(res_vec[i].length() + 1, sizeof(char));
-//         strncpy(res[i], res_vec[i].data(), res_vec[i].length());
-//     }
-//     return res;
-// }
 char* commmand_completion_generator(const char* text, int state) {
     static std::vector<std::string> res_vec;
     static int index;
@@ -266,8 +210,6 @@ char** custom_completion_function(const char* text, int start, int end) {
 void initialize_readline(const EnvPath& pathenv) {
     rl_attempted_completion_function = custom_completion_function;
     using_history();
-    // rl_bind_keyseq("\e[A", rl_get_previous_history);
-    // rl_bind_keyseq("\e[B", rl_get_next_history);
     
     // insert in trie builtin commands
     autocomplete_trie.insert("echo");
