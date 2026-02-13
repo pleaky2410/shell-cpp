@@ -72,6 +72,11 @@ RedirectInfo redirect(std::vector<std::string>& argv) {
         file_path = *std::next(it);
         res = REDIRECT_STDOUT;
     }
+
+    else if ((it = std::find(argv.begin(), argv.end(), SYM_REDIRECT_STDERR)) != argv.end()) {
+        file_path = *std::next(it);
+        res = REDIRECT_STDERR;
+    }
     // // redirect stdout with append
     // if ((start = args.find(SYM_REDIRECT_STDOUT_APPEND)) != std::string::npos) {
     //     file_path = args.substr(start + 3);
