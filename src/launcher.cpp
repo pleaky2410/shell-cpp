@@ -9,6 +9,7 @@
 #include <sys/wait.h>
 #include <fcntl.h>
 #include <unordered_map>
+#include <ranges>
 
 
 #define MAX_READ_SIZE 4096
@@ -300,8 +301,9 @@ void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
     {
     case CommandType::ECHO:
 
-        for (const auto& s: command.argv){
-            std::cout << s;
+        for (int i = 0; i < command.argv.size(); i++) {
+            if (i) std::cout << ' ';
+            std::cout << command.argv[i];
         }
         std::cout << std::endl;
         break;
