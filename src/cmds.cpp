@@ -34,7 +34,7 @@ void run_external_executable(const std::filesystem::path& exec_path, std::vector
     //     tokens.push_back(token);
     // }
 
-    std::vector<char*> argv_cstr(argv.size() + 2); 
+    std::vector<char*> argv_cstr(argv.size() + 2, nullptr); 
     int i = 0;
     auto program_name = exec_path.filename().string();
     argv_cstr[i++] = program_name.data();
@@ -42,7 +42,6 @@ void run_external_executable(const std::filesystem::path& exec_path, std::vector
     for (auto& it: argv) {
         argv_cstr[i++] = it.data();
     }
-    argv_cstr[i] = nullptr;
 
     if (exec_same_proc) {
         // std::cout << "Going to run executable in same proc: " << exec_path.string() << std::endl << std::flush;
@@ -90,29 +89,22 @@ void exit_cmd() {
     exit(0);
 }
 
-void history_cmd(std::string& arg) {
+void history_cmd(std::vector<std::string>& argv) {
     int lastn;
     int i;
-    if (arg.empty()) i = 1;
-    else if (isint(arg, &lastn)) {
+    if (argv.size() == 0) i = 1;
+    else if (argv.size() == 1 and isint(argv.front(), &lastn)) {
         i = history_length - lastn + 1;
     } else {
-        std::istringstream ss(arg);
-        std::string opt;
-        if (!(ss >> opt) or opt[0] != '-') {
+        if (argv.size() != 2 or argv.front()[0] != '-' or argv.front().size() != 2) {
             std::cerr << "history does not recognize the arguments\n";
             exit(-1);
         }
 
-        switch (opt[1])
+        switch (argv.front()[1])
         {
         case 'r': {
-            std::string fn;
-            if (!(ss >> fn)) {
-                std::cerr << "history does not recognize the arguments\n";
-                exit(-1);
-            }
-            if (read_history(fn.c_str()) != 0){
+            if (read_history(argv.back().c_str()) != 0){
                 perror("read_history");
                 exit(-1);
             }
@@ -120,12 +112,7 @@ void history_cmd(std::string& arg) {
         }
         
         case 'w': {
-            std::string fn;
-            if (!(ss >> fn)) {
-                std::cerr << "history does not recognize the arguments\n";
-                exit(-1);
-            }
-            if (write_history(fn.c_str()) != 0){
+            if (write_history(argv.back().c_str()) != 0){
                 perror("write_history");
                 exit(-1);
             }
@@ -133,12 +120,6 @@ void history_cmd(std::string& arg) {
         }
 
         case 'a': {
-            std::string fn;
-            if (!(ss >> fn)) {
-                std::cerr << "history does not recognize the arguments\n";
-                exit(-1);
-            }
-
             // append all commands since last command 
             int i ;
             for (i = history_length - 1; i > 0; i--) {
@@ -149,7 +130,7 @@ void history_cmd(std::string& arg) {
             }
 
             int j = history_length - i;
-            if (append_history(j, fn.c_str()) != 0){
+            if (append_history(j, argv.back().c_str()) != 0){
                 perror("append_history");
                 exit(-1);
             }

@@ -3,6 +3,7 @@
 
 #include <string>
 #include <filesystem>
+#include <vector>
 #define REDIRECT_STDOUT 1
 #define REDIRECT_STDERR 2
 #define NO_REDIRECT 0
@@ -20,7 +21,7 @@ typedef struct RedirectInfo {
 // if launching external command, child process will inherit redirected fds
 // changes args to actual command arguments
 // returns the 
-RedirectInfo redirect(std::string& args);
+RedirectInfo redirect(std::vector<std::string>& argv);
 
 void redirect_to_file(RedirectInfo& rinfo);
 

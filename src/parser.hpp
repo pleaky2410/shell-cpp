@@ -28,7 +28,7 @@ inline CommandType get_cmd_type(const std::string& cmd_str){
 class Command {
     public:
         std::string command;
-        std::string args;
+        // std::string args;
         std::vector<std::string> argv;
         RedirectInfo redirect;
         CommandType cmd_type;

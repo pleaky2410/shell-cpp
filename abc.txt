@@ -1,6 +1,15 @@
-rm abc.txt 
-ls
-pwd
-ls
-pwd
-exit
+cmds.cpp
+cmds.hpp
+helpers.hpp
+launcher.cpp
+launcher.hpp
+main.cpp
+parser.cpp
+parser.hpp
+redirects.cpp
+redirects.hpp
+trie.cpp
+trie.hpp
+edirects.hpp
+trie.cpp
+trie.hpp

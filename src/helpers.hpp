@@ -28,9 +28,19 @@ inline void rtrim(std::string &s) {
 }
 
 // Trim from both ends (in-place)
-inline void trim(std::string &s) {
+inline void trim(std::string &s, bool remove_quotes = false) {
     ltrim(s);
     rtrim(s);
+
+    if (remove_quotes && s.size() >= 2) {
+        char first = s.front();
+        char last = s.back();
+
+        if ((first == '\'' and last == '\'') or (first == '\"' and last == '\"')) {
+            s.erase(0, 1);
+            s.pop_back();
+        }
+    }
 }
 
 // Trim both ends (non-modifying, returns copy)

@@ -17,7 +17,7 @@ extern int hist_num_lines_start; // how many lines of history already existed on
 
 void type_cmd(const std::string& arg, const EnvPath& path_env);
 void cd_cmd(std::string& arg);
-void history_cmd(std::string& arg);
+void history_cmd(std::vector<std::string>& argv);
 void exit_cmd();
 
 
@@ -32,7 +32,7 @@ inline std::pair<bool, std::string> get_executable_path(const std::string& exec_
     return {false, ""};
 }
 
-void run_external_executable(const std::filesystem::path& exec_path, std::vector<std::string>& args, bool exec_same_proc);
+void run_external_executable(const std::filesystem::path& exec_path, std::vector<std::string>& argv, bool exec_same_proc);
 
 
 #endif

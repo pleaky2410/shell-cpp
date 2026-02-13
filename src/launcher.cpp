@@ -165,7 +165,6 @@ void launch_commands(std::vector<Command>& commands, const EnvPath& path_env) {
     for (int i = 0; i < commands.size() - 1; i++) {
 
         if (commands[i].redirect.channel == REDIRECT_STDOUT and !IS_CMD_BUILTIN(commands[i + 1])) { // in this case, we need a tee process
-            std::cerr << "None fall here!\n";
             Pipe read_pipe; // relative to tee process, it is write process for some other process
             Pipe write_pipe; // relative to tee process, it is read process for some other process
 
@@ -300,41 +299,53 @@ void parse_command(Command& command, const EnvPath& path_env, bool extern_exec_s
     switch (command.cmd_type)
     {
     case CommandType::ECHO:
-      std::cout << command.args << std::endl;
-      break;
+
+        for (const auto& s: command.argv){
+            std::cout << s;
+        }
+        std::cout << std::endl;
+        break;
     
     case CommandType::PWD:
-      std::cout << std::filesystem::current_path().string() << std::endl;
-      break;
+        std::cout << std::filesystem::current_path().string() << std::endl;
+        break;
     
     case CommandType::CD:
-      cd_cmd(command.args);
-      break;
+        if (command.argv.size() != 1) {
+            std::cerr << "type received more than 1 input. Exiting\n";
+            exit(-1);
+        }
+        cd_cmd(command.argv[0]);
+        break;
 
     case CommandType::HISTORY:
-      history_cmd(command.args);
-      break;
+        history_cmd(command.argv);
+        break;
     
     case CommandType::TYPE:
-      type_cmd(command.args, path_env);
-      std::cout << std::endl;
-      break;
+        if (command.argv.size() != 1) {
+            std::cerr << "type received more than 1 input. Exiting\n";
+            exit(-1);
+        }
+        type_cmd(command.argv[0], path_env);
+        std::cout << std::endl;
+        break;
     
     case CommandType::UNKNOWN: {
-      auto isexec = get_executable_path(command.command, path_env);
+        auto isexec = get_executable_path(command.command, path_env);
 
-      // this is an executable program in our PATH, let's run it
-      if (isexec.first)  { 
-        run_external_executable(std::filesystem::path(isexec.second), command.argv, extern_exec_same_proc);
+        // this is an executable program in our PATH, let's run it
+        if (isexec.first)  { 
+            run_external_executable(std::filesystem::path(isexec.second), command.argv, extern_exec_same_proc);
+            break;
+        }
+
+        std::cout << command.command << ": command not found\n";
         break;
-      }
-
-      std::cout << command.command << ": command not found\n";
-      break;
     }
 
     default:
-      break;
+        break;
     }
   
     // if executable runs in the same process, this will never run, bu thats okay because it means this was just a child process

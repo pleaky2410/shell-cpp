@@ -49,13 +49,36 @@ std::string get_args(std::string& s) {
 
 inline void add_to_command(Command& cmd, char c, bool incmd, bool newtoken=false)  {
     if (incmd) cmd.command.push_back(c);
-    else {
-        cmd.args.push_back(c);
-        if (newtoken)
-            cmd.argv.emplace_back();
-        else
-            cmd.argv.back().push_back(c);
-    }
+    else if (newtoken)
+        cmd.argv.emplace_back();
+    else
+        cmd.argv.back().push_back(c);
+
+    // else {
+    //     cmd.args.push_back(c);
+    //     if (newtoken)
+    //         cmd.argv.emplace_back();
+    //     else
+    //         cmd.argv.back().push_back(c);
+    // }
+
+}
+
+inline void add_to_command(Command& cmd, std::string s, bool incmd, bool newtoken=false)  {
+    if (incmd) cmd.command += s;
+    else if (newtoken)
+        cmd.argv.emplace_back();
+    else
+        cmd.argv.back() += s;
+
+    // else {
+    //     cmd.args.push_back(c);
+    //     if (newtoken)
+    //         cmd.argv.emplace_back();
+    //     else
+    //         cmd.argv.back().push_back(c);
+    // }
+
 }
 
 inline char peek_next_char(const std::string::iterator& it, const std::string& iterated) {
@@ -76,7 +99,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
     int state = NO_INSIDE;
     bool escaped = false;
     char last = 'a';  // random char, only matters it is not a space or special char
-    bool has_put_type_cmd = false;
+    // bool has_put_type_cmd = false;
     
 
     for (auto it = uinput.begin(); it != uinput.end(); it++) {
@@ -94,46 +117,42 @@ std::vector<Command> parse_input(const std::string& user_input) {
             continue;
         }
 
-        if (!incmd and !has_put_type_cmd) {
-            has_put_type_cmd = true;
-            trim(curr_cmd.command);
-            curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
-        }
+        // if (!incmd and !has_put_type_cmd) {
+        //     has_put_type_cmd = true;
+        //     trim(curr_cmd.command);
+        //     curr_cmd.cmd_type = get_cmd_type(curr_cmd.command);
+        // }
 
         switch (*it) {
             case SPACE:
-                // if (state == NO_INSIDE and last != SPACE and last != PIPE){
-                //     incmd = false;
-                //     add_to_command(curr_cmd, SPACE, incmd);
-                if (state == NO_INSIDE){
+                if (state == NO_INSIDE and last != SPACE and last != PIPE){
                     incmd = false;
-                    if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd, true);
-                } else
+                    add_to_command(curr_cmd, SPACE, incmd, true);
+                // if (state == NO_INSIDE){
+                //     if (last != SPACE and last != PIPE)
+                //         incmd = false;
+                //     if (last != SPACE) add_to_command(curr_cmd, SPACE, incmd, true);
+                } else if (state != NO_INSIDE)
                     add_to_command(curr_cmd, SPACE, incmd);
                 break;
 
 
             case SINGLE_QUOTE:
-                if (state == INSIDE_SINGLE_QUOTES){
-                    // incmd = false; cannot put here I think because we can have consecutive quotes 
+                if (state == INSIDE_SINGLE_QUOTES)
                     state = NO_INSIDE;
-                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
-                } else if (state == NO_INSIDE){
+                else if (state == NO_INSIDE)
                     state = INSIDE_SINGLE_QUOTES;
-                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
-                } else {
-                    add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
-                }
+
+                add_to_command(curr_cmd, SINGLE_QUOTE, incmd);
                 break;
 
             case DOUBLE_QUOTE:
-                if (state == NO_INSIDE) {
+                if (state == NO_INSIDE)
                     state = INSIDE_DOUBLE_QUOTES;
-                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
-                } else {
+                else
                     state = NO_INSIDE; // we were inside double quotes and they were not escaped
-                    ADD_IF_NOT_BUILTIN(has_put_type_cmd, curr_cmd, SINGLE_QUOTE);
-                }
+                
+                add_to_command(curr_cmd, DOUBLE_QUOTE, incmd);
                 break;
             
             case BACKSLASH:
@@ -149,9 +168,12 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 break;
             
             case TILDE: { // in this case we know that it is not escaped, so we just have to add the home directory to the command
-                auto homedir = get_home_directory();
-                if (incmd) curr_cmd.command += homedir.string();
-                else curr_cmd.args += homedir.string();
+                add_to_command(curr_cmd, get_home_directory(), incmd, false);
+                // auto homedir = get_home_directory();
+
+                // if (incmd) curr_cmd.command += homedir.string();
+                // else add_to_command(curr_cmd, homedir.string(), false, )
+                // // else curr_cmd.args += homedir.string();
                 break;
             }
 
@@ -159,7 +181,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
                 commands.push_back(std::move(curr_cmd));
                 curr_cmd = Command();
                 incmd = true;
-                has_put_type_cmd = false;
+                // has_put_type_cmd = false;
                 break;
 
 
@@ -174,10 +196,15 @@ std::vector<Command> parse_input(const std::string& user_input) {
 
     commands.push_back(std::move(curr_cmd));
     for (auto& command: commands) {
-        // trim(command.command);
-        command.redirect = redirect(command.args);
-        // command.cmd_type = get_cmd_type(command.command);
-        trim(command.args);
+        trim(command.command);
+        command.redirect = redirect(command.argv);
+        command.cmd_type = get_cmd_type(command.command);
+        for (auto& a: command.argv) {
+            trim(a, command.cmd_type != CommandType::UNKNOWN);
+        }
+
+        // remove empty args
+        command.argv.erase(std::remove_if(command.argv.begin(), command.argv.end(), [](const std::string& ss) {return ss.empty();}), command.argv.end());
     }
     return commands; // all commands are necesseraly piped, as we do not support ';' 
 }
