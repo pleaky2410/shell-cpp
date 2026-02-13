@@ -204,7 +204,7 @@ std::vector<Command> parse_input(const std::string& user_input) {
         command.redirect = redirect(command.argv);
         command.cmd_type = get_cmd_type(command.command);
         for (auto& a: command.argv) {
-            trim(a, command.cmd_type != CommandType::UNKNOWN);
+            trim(a, true);
         }
 
         // remove empty args
